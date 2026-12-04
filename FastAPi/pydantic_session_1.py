@@ -1,4 +1,5 @@
 
+# typehint does not enforce data type but Pydantic uses those type hints to perform validation
 
 # Pydantic is a Python library used for data validation and  enforcing data types.
 # Pydantic ensures that the data your application receives follows the structure and rules you have defined.
@@ -41,6 +42,7 @@ print(s1.name,s1.age,s1.gpa, sep='\n')
 #    __repr__()  -> Provides a developer-friendly representation.
 
 
+# BaseModel validates only model fields during object creation.
 
 from pydantic import BaseModel
 
@@ -71,7 +73,7 @@ raw_data1={
     'status':True
 }
 
-s3=Student(**raw_data1) # Python unpacks the dictionary into keyword arguments.
+s3=Student(**raw_data1) # at function call Python unpacks the dictionary  into keyword arguments.
 print(s3)
 
 
@@ -82,17 +84,20 @@ raw_data2={
     'status':True
 }
 
-# s4=Student(**raw_data2) 
+# s4=Student(**raw_data2)   #n this not work
 # print(s4)
 
 """
 # ValidationError
 # ValidationError.errors() :- method retuns list of dictionaries 
+
 # Key	    Meaning
 # type	    Type of validation error
-# loc  	     Which field caused the error
+# loc  	     field Which caused the error
 # msg	     Human-readable error message
 # input	     The invalid value provided
+
+# VlidationError.error_count() :- return number of errors
 
 example :-->
 [

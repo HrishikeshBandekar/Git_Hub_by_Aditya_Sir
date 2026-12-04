@@ -1,32 +1,49 @@
+from pydantic import BaseModel,ValidationError,computed_field,EmailStr
 
-from pydantic import BaseModel,ValidationError
+class Patient(BaseModel):
+    
+    name:str
+    surname:str
+    email:EmailStr
+    age:int
+    weight:float              # kg
+    height:float              # meter
+    allergies:list[str]
+    married:bool
+    contact:dict[str,str]
+    
+    
+    @computed_field
+    @property
+    def bmi(self)->float:
+        value=self.weight/(self.height**2)
+        
+        return value
+    
+    
 
-class Product(BaseModel):
+
+def insert_data(patien_object : Patient)->None:
+    print(patien_object.name)
+    print(patien_object.bmi)
     
-    product_id:int               # required + non-nullable
-    name: str | None             # required + nullable
-    price: float =100.00         # not-required + non-nullable
-    in_stock:bool | None =None   # not-required + nullable
-    
-raw_data5={
-    'product_id':105,            # this is positive scenario
-    'name':'rushi',
-    'price':200,
-    'in_stock':True
+
+raw_data={
+    'name':'aniket',
+    'surname':'gupta',
+    'email':'aniket@gmail.com',
+    'age':27,
+    'weight':89,
+    'height':2.5,
+    'allergies':['dust','rash'],
+    'married':True,
+    'contact':{'phone_number':'978546321'}
 }
 
-raw_data6={         
- #   'product_id':105,           
-    'name':None, 
-    'price':None,
- #   'in_stock':True
-}
 
-p1=Product(**raw_data5)
-print(p1)
-
-try:
-    p2=Product(**raw_data6)
+try: 
+    p1=Patient.model_validate(raw_data)  # same as this p1 = Patient(**raw_data)
 except ValidationError as e:
-    for error in e.errors():
-        print(f'type :-{error['type']}, filed :- {error['loc']} ,Message :- {error['msg']} , user_input :-{error['input']}')
+    print(e)
+else:
+    insert_data(p1)

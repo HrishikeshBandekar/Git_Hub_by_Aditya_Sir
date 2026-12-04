@@ -110,16 +110,16 @@ print(process_list(['1','2','3']))
 
 
 
-def process_tuple_set(item_t:tuple[int,str,bool],items_S:set[int]):
-    return item_t,items_S
+def process_tuple_set(item_t:tuple[int,str,bool],items_S:set[int | str]):
+        return item_t,items_S
 
-print(process_tuple_set((1,2,7,8),{1,'ram','sham'}))
-
-
+print(a.process_tuple_set((1,2,7,8),{1,'ram','sham'}))
 
 
 
-def process_dict(product:dict[str:int]):
+
+
+def process_dict(product:dict[str,int]):
     
     for key,value in product.items():
         print(key,"->",value)
@@ -180,7 +180,7 @@ def array(item : Iterable[str]):
     return item
         
 print(array(['ram',1,2,'ink']))
-
+   
 
 
 
@@ -231,7 +231,10 @@ class Role(Enum):
     
 def get_access(user : str, role :Role)-> str:
     return f'{user} has role name :-{role.name}, for value:-{role.value}'
-    
+
+def get_access1(user : str, role :Role)-> str:
+    return f'{role}'
 
 print( get_access('rushi',Role.Admin))
+print( get_access1('rushi','admin'))   # best approch
     
