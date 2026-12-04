@@ -86,10 +86,10 @@ else:
     
 
     print(type(p2.model_dump()))                        # dictionary
-    print(f'model p1 dictionary :-{p1.model_dump()}')
+    print(f'model p2 dictionary :-{p1.model_dump()}')
     
     print(type(p2.model_dump_json()))                           # json string
-    print(f'model p1  json_string:- {p1.model_dump_json()}')
+    print(f'model p2  json_string:- {p1.model_dump_json()}')
  
    
    
@@ -103,7 +103,7 @@ else:
     
     print(p1.model_dump_json(indent=4))
     
-    print(p1.model_dump(include=['name','age']))
+    print(p1.model_dump(include={'name','age'}))
     print(p1.model_dump(exclude=['name','age']))
     print(p1.model_dump(exclude={'address':['state']}))
     print(p1.model_dump(exclude_unset=True))     # age
