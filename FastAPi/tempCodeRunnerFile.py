@@ -1,49 +1,9 @@
-from pydantic import BaseModel,ValidationError,computed_field,EmailStr
+from pydantic import BaseModel
 
-class Patient(BaseModel):
+class Product(BaseModel):
     
-    name:str
-    surname:str
-    email:EmailStr
-    age:int
-    weight:float              # kg
-    height:float              # meter
-    allergies:list[str]
-    married:bool
-    contact:dict[str,str]
-    
-    
-    @computed_field
-    @property
-    def bmi(self)->float:
-        value=self.weight/(self.height**2)
-        
-        return value
-    
+    product_id:int ='abc'
     
 
-
-def insert_data(patien_object : Patient)->None:
-    print(patien_object.name)
-    print(patien_object.bmi)
-    
-
-raw_data={
-    'name':'aniket',
-    'surname':'gupta',
-    'email':'aniket@gmail.com',
-    'age':27,
-    'weight':89,
-    'height':2.5,
-    'allergies':['dust','rash'],
-    'married':True,
-    'contact':{'phone_number':'978546321'}
-}
-
-
-try: 
-    p1=Patient.model_validate(raw_data)  # same as this p1 = Patient(**raw_data)
-except ValidationError as e:
-    print(e)
-else:
-    insert_data(p1)
+p1=Product()
+print(p1)
