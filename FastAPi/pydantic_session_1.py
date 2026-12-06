@@ -179,8 +179,8 @@ Field type annotations
 
 1. Required + Non-Nullable
 2. Required + Nullable
-3. Not Required + Non-Nullable
-4. Not Required + Nullable
+3. Optional + Non-Nullable
+4. Optional + Nullable
 
 name : str               --> required + Non-Nullable
 name : str | None        --> required + Nullable
@@ -195,8 +195,8 @@ class Product(BaseModel):
     
     product_id:int               # required + non-nullable
     name: str | None             # required + nullable
-    price: float =100.00         # not-required + non-nullable
-    in_stock:bool | None =None   # not-required + nullable
+    price: float =100.00         # Optional + non-nullable
+    in_stock:bool | None =None   # Optional + nullable
     
 raw_data5={
     'product_id':105,            # this is positive scenario
@@ -221,3 +221,8 @@ try:
 except ValidationError as e:
     for error in e.errors():
         print(f'type :-{error['type']}, filed :- {error['loc']} ,Message :- {error['msg']} , user_input :-{error['input']}')
+        
+        
+
+
+    

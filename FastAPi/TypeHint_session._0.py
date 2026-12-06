@@ -238,3 +238,6 @@ def get_access1(user : str, role :Role)-> str:
 print( get_access('rushi',Role.Admin))
 print( get_access1('rushi','admin'))   # best approch
     
+
+        
+        
