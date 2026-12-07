@@ -1,18 +1,15 @@
-from pydantic import BaseModel,Field,ValidationError
-from uuid import UUID,uuid4
+from pydantic import BaseModel,ValidationError,Field
 
-class ExperimentRun(BaseModel):
+class User(BaseModel):
+    user_name: str = Field(deprecated=True )#,description="from next Month dont need to provide user name")
+    user_id: int = Field(strict=True , frozen=True)
+    password : str = Field( exclude=True)
     
-    experiment_name: str
-    parent_run_id : str | None
-    learning_rate:float=0.001
-    run_id:UUID =Field(default_factory=uuid4)
-    metrics:dict[str,float] = Field(default_factory=dict)
-    
-try:
-    e1=ExperimentRun(experiment_name='test',parent_run_id='A56')
-    e2=ExperimentRun(experiment_name='test2',parent_run_id='A65')
-except ValidationError as e:
-    print(e.errors())
-else:
-    print(e1.run_id != e2.run_id)
+# valid
+
+u1=User(user_name='Hrishi', user_id=21, password='123@gmail.com')
+
+print(u1)             # password is visible here
+
+print(u1.password)      # password disabled from seralization
+print(u1.model_dump())
