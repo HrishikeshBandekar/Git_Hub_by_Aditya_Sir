@@ -1,15 +1,12 @@
-from pydantic import BaseModel,ValidationError,Field
+from pydantic import BaseModel,Json
 
-class User(BaseModel):
-    user_name: str = Field(deprecated=True )#,deprecated="from next Month dont need to provide user name")
-    user_id: int = Field(strict=True , frozen=True)
-    password : str = Field( exclude=True)
+class Model(BaseModel):
+    data1:Json
+    data2:Json[dict[str,int]]
     
-# valid
 
-u1=User(user_name='Hrishi', user_id=21, password='123@gmail.com')
+m1=Model(data1='{"name":"ram","age":25}',
+         data2='{"class":12,"age":27}')
 
-print(u1)             # password is visible here
-
-print(u1.password)      # password disabled from seralization
-print(u1.model_dump())  ## password disabled from seralization
+print(m1)
+print(type(m1.data1))  #<class 'dict'>
