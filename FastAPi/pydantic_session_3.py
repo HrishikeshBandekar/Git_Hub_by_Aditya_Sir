@@ -9,10 +9,11 @@ class PydanticModel(BaseModel):
     learning_rate : float = Field (gt=0.0 , le=1.0 , allow_inf_nan=False)
     budget : Decimal = Field (gt=0, max_digits=6 , decimal_places=2)
     
-
+# valid
 p1=PydanticModel(id=1 , batch_size=24 , learning_rate=0.005 , budget=152.64)
 print(p1)
 
+#invalid
 try :
     PydanticModel(id=1 , batch_size=15 , learning_rate=0.6 , budget=654.312)
 except ValidationError as e:
@@ -22,38 +23,50 @@ except ValidationError as e:
         
         
         
-# string Constriants and Annotated
+# string Constriants and Annotated,Regex
+#
+
+# Annotated
+# Synatx:-Annotated[DataType, constraint/Metadata/others]
+# main purpose is reuability of valiadtion rules/constriants
+# 1. used to Attach validation rules/constraints, reuse it accorss multiple fileds
+# 2. also used to attach metadata
+
 
 # StringConstraints
 
-# StringConstraints:- used for  string-specific validation and transformation
+# StringConstraints:- used for  string-specific data validation and data transformation
 # StringConstriants only used with Annoted ,not stand alone
-# order of execution of in StringConstraintsType coercion & strictness (strict)
+# order of execution of Options in StringConstraints
+# coercion & strictness (strict)
 # Whitespace stripping (strip_whitespace):
 # Length validation (min_length, max_length)
 # Regex matching (pattern)
 # Case conversion (to_upper, to_lower)
+
 # +------------------+-------------------------------------+------------------------------------------------------------------+
 # | Parameter        | Meaning                             | Example                                                          |
 # +------------------+-------------------------------------+------------------------------------------------------------------+
-# | strip_whitespace | Removes leading/trailing spaces     | Annotated[str, StringConstraints(strip_whitespace=True)]         |
-# | to_lower         | Converts string to lowercase        | Annotated[str, StringConstraints(to_lower=True)]                 |
-# | to_upper         | Converts string to uppercase        | Annotated[str, StringConstraints(to_upper=True)]                 |
 # | strict           | Prevents type conversion            | Annotated[str, StringConstraints(strict=True)]                   |
+# | strip_whitespace | Removes leading/trailing spaces     | Annotated[str, StringConstraints(strip_whitespace=True)]         |
 # | min_length       | Minimum string length               | Annotated[str, StringConstraints(min_length=3)]                  |
 # | max_length       | Maximum string length               | Annotated[str, StringConstraints(max_length=20)]                 |
 # | pattern          | Regex pattern validation            | Annotated[str, StringConstraints(pattern=r'^[A-Z]+$')]           |
+# | to_upper         | Converts string to uppercase        | Annotated[str, StringConstraints(to_upper=True)]                 |
+# | to_lower         | Converts string to lowercase        | Annotated[str, StringConstraints(to_lower=True)]                 |
 # +------------------+-------------------------------------+------------------------------------------------------------------+
 # 
 # 
-# Annotated[DataType, constraint/Metadata/others]
+
 
 # regex:regular expression
-# #-used for pattern matching
+# used for pattern matching
+
+# r  -> raw string (Python feature)
 # ^ :- Beginning of the string
 # $ :- End of the string
-# [abc] :- can be a,b,c
-# [^abc] : any thing except a,b,case
+# [abc] :- only a  or b or c
+# [^abc] : any thing except abc
 # [A-Z] :-A to Z
 # [a-z] : a to z
 # [0-9]:- 0 to 9
@@ -65,7 +78,7 @@ except ValidationError as e:
 # []+ :- 1 or more
 # []* :- 0 or more
 # []{n}: n times
-# []{n1,n2} :- from n1 to n2 anything
+# []{n1,n2} :- from n1 times to n2 times anything(its like between(1 and 10))
 # []{n1,} : from n1 to onwards
 
 
@@ -112,7 +125,8 @@ except ValidationError as e:
         
 
 #  example 2
-# applying filed and annotated constraint on list
+
+# use of filed and Annotated on list
 # PositiveInt :- allow only positive integers
 # here Annotated doing data validation of data, which is inside list
 # where General Filed validation, doing validation of list itself
@@ -158,6 +172,13 @@ except ValidationError as e:
 # ✅ Useful when migrating APIs or models.
 # can also show message but only boolean value  or message at one time
 
+# exclude =True
+# Prevents serialization of the field.
+# Serialization = converting a model into a dictionary or JSON representation
+# exclude=True does NOT hide or remove the attribute.
+
+
+
 from pydantic import BaseModel,ValidationError,Field
 
 class User(BaseModel):
@@ -178,6 +199,6 @@ print(u1.model_dump())  ## password disabled from seralization
 
 # u1.user_id = 654321 # cant update as frozen
 
-# u2=User(user_id='12', password=132) # cant pass string as disabled coercive
+# u2=User(user_name='Hrishi',user_id='12', password=132) # cant pass string as disabled coercive
 
     
