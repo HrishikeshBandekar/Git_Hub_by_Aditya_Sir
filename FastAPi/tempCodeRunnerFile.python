@@ -1,0 +1,9 @@
+from pydantic import BaseModel, Field
+
+try:
+    class TestDemo(BaseModel):
+        title: str
+        subtask: list[TestDemo] = Field(default_factory=list)
+
+except NameError as e:
+    print(e)
