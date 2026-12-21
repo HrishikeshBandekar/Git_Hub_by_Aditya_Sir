@@ -12,7 +12,7 @@ class BaseRecord(BaseModel):
     id:UUID = Field(default_factory=uuid4)
     created_at : datetime = Field(default_factory=lambda : datetime.now(UTC))
     status:str= "active"
-    confidence:Literal[1,2,3,4,5]
+    confidence:Literal[1,2,3,4,5,"HELLO"]
     
     
 class DataSet(BaseRecord):
@@ -37,10 +37,12 @@ print(t1)
 
 # TypeVar:- placeholder for a differnt data types , which can be decided later.
 # Syntax :- T = TypeVar("T")
+#         same"T"--->same T
+        
 # here variable T is place holder for different data types
-#  used defined custom class is also data type
+#  user defined custom class is also data type
 
-# TypeVar is used with Generic Model, to create Re-usable Model which supports different data types which also does the  Validation
+# TypeVar is used with Generic[T] Model, to create Re-usable Model which supports different data types which also does the  Validation
 
 
 
@@ -54,7 +56,7 @@ print(t1)
     # one api return student data 
     # one api return name and salary
 
-# so instead of creating differnt Pydantic model, will create single Generic re-usable model, who handles this all
+# so instead of creating differnt Pydantic model, will create single Generic re-usable model, who does validation for all
 
 
 
@@ -79,7 +81,7 @@ class Student(BaseModel):
     name: str
     standard : int
 
-
+# here we made re-usable model which supports different data types
 class APIResponseModel(BaseModel,Generic[T]):
     
     status : str
@@ -157,6 +159,10 @@ print(batch.items[0].label)  # junk
 # one model is input model
 # another model is output model
 
+# postion mattters
+# Generic[InputT, OutputT]
+#            ↓       ↓
+# EvalRecord[Prompt, Answer]
 
 from pydantic import BaseModel
 from typing import TypeVar,Generic
@@ -164,7 +170,7 @@ from typing import TypeVar,Generic
 InputT=TypeVar("InputT")
 OutputT=TypeVar("OutputT")
 
-class EvalRecord(BaseModel, Generic[InputT,OutputT]):
+class EvalRecord(BaseModel, Generic[InputT,OutputT]):  # position matters
     input_data:InputT
     output_data:OutputT
     
@@ -184,8 +190,35 @@ print(ev)
 
 
 # pydantic model recurssion
+# data has a hierarchical or tree-like structure where the same structure repeats at multiple levels.
 
-# self referencing Model ( same model referencing himself)
+from pydantic import BaseModel
+
+class Employee(BaseModel):
+    name: str
+    manager: "Employee | None" = None
+
+
+emp = Employee(
+    name="Rahul",
+    manager={
+        "name": "Amit",
+        "manager": {
+            "name": "Raj",
+            "manager": {
+                "name": "CEO",
+                "manager": None
+            }
+        }
+    }
+)
+
+print(emp)
+
+
+# type of recurssion
+# 1. self referencing Model ( same model referencing himself)
+#2. mutal recurssion (Two Models Referencing Each Other)
 
 # 1. Computers → Finds subcategories, so it validates Laptops and Desktops.
 # 2. Laptops → No subcategories provided, so assigns []. This branch stops.
@@ -228,9 +261,10 @@ name='electronic' subcategories=[
                                 Category(name='Mobiles', subcategories=[]),
                                 Category(name='Cameras', subcategories=[])]
 '''
+# "model_rebuild():- is used to rebuild a Pydantic model's schema and resolve previously unresolved forward references.
+# the best example to use model_rebuild() is mutal recurssion
 
-# mutal recurssion (Two Models Referencing Each Other)
-# model_rebuild():- used to resolve unresolved forward references
+# 2. mutal recurssion (Two Models Referencing Each Other)
 # When the Author model is defined, the Books model does not exist yet. Therefore, Pydantic initially has an unresolved forward reference.
 # Author.model_rebuild() ensures that the reference to Books is resolved.
 # Books.model_rebuild() ensures that its schema is complete, including the reference to Author.
