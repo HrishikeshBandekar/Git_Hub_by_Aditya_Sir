@@ -1,54 +1,38 @@
-from pydantic import BaseModel, EmailStr, ValidationError,field_validator
-
+from pydantic import BaseModel,EmailStr,model_validator,ValidationError
 
 class Patient(BaseModel):
-    name:str             #  name tranformation by field validator
+    
+    name:str
     surname:str
-    email:EmailStr       # email validation  by field validator
-    age:int              # age validation by field validator
-    weight:float         
+    email:EmailStr
+    age:int
+    weight:float
+    allergies:list[str]
     married:bool
-    allergies:list[str] 
     contact:dict[str,str]
     
-    
-    @field_validator('email')     # field name comes here
-    @classmethod
-    def email_validator(cls,value):
-        
-        domain=value.split('@')[-1]
-        
-        if domain != 'hdfc.com':
-            
-            raise ValueError('incoorect domain')
+    @model_validator(mode='after')
+  #  @classmethod
+    def age_emegency_contact_validation(self):
+        if self.age > 65 and 'emergency contact' not in self.contact:
+            raise ValueError('for age above 65 emergeny contact not provided')
         else:
-            return value
-        
-    @field_validator('name')
-    @classmethod
-    def data_tranformation(cls,value):
-        
-        return value.upper()
-    
-    @field_validator('age',mode='before')    # mode used
-    @classmethod
-    def age_validator(cls,value):
-        
-        if 0 < value < 120:
-            return value
-        else:
-            raise ValueError('Please provide correct value of age')
+            return self
     
 
+
 def insert_data(patient_object : Patient) -> None:
-    print(patient_object.name)
-    print('data inserted in to database')
     
+    print(patient_object.name)
+    print('data inserted into DB')
+    
+
+
 raw_data1={
     'name':'aniket',
     'surname':'gupta',
     'email':'aniket@hdfc.com',
-    'age':150,
+    'age':25,
     'weight':65,
     'married':False,
     'allergies':['dust','rash'],
