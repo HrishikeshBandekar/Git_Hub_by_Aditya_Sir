@@ -1,24 +1,16 @@
-from pydantic import BaseModel,field_validator,ValidationError
+from pydantic import BaseModel,field_serializer
 
-class SafeStudent(BaseModel):
-    age:int
+class PredictionLog(BaseModel):
+    label : str
+    confidence : float | None = None
     
-    @field_validator('age',mode='wrap')
-    @classmethod
-    def safe_age(cls, v : Any, handler)->int:
-        print(" 1. before handler/pydantic validation:-", repr(v))
+    @field_serializer("confidence", when_used="json-unless-none")
+    def serialize_Confidence(self, v : float )-> float:
         
-        try:
-            result=handler(v)
-        except ValidationError :
-            print(f"handler failed !!, now return fallback 18 ")
-            return 18
-        else:
-            print(" 2. after handler/pydantic validation :-", repr(result))    
-            return result 
-        
-s1=SafeStudent(age='21')
-print(s1)
+        return round(v,3)
+    
+u1=PredictionLog(label="gpt", confidence="2.3654987")
 
-s2=SafeStudent(age="unknown_value")
-print(s2)
+print(u1.model_dump())
+print(u1.model_dump(mode="json"))
+print(u1.model_dump_json())
