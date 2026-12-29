@@ -1,9 +1,13 @@
 
+
+# what value=handler(value) returns ?
+
 # Handler	                            Returns
 # model_validator(mode='wrap')	Validated model instance
 # field_validator(mode='wrap')	Validated field value
 # model_serializer(mode='wrap')	Serialized model data, usually dict
 # field_serializer(mode='wrap')	Serialized field value
+
 
 
 # ValidationInfo
@@ -14,7 +18,7 @@
 
 # Attribute	        Data Type	    Purpose
 
-# info.data	        dict or None	Access previously validated fields
+# info.data	        dict or None	Access previously validated fields( dict format)
 # info.context	    Any	            Access custom context passed during validation
 # info.field_name	str or None	    Get the current field name
 # info.mode	        str	            validation mode (python or json)
@@ -54,8 +58,11 @@ except ValidationError as e:
 # MODE is mandatory in @model_validator
 # we use @classmethod for mode='before'
 # we dont use @classmethod for mode='after', as @model_validator receives instance of pydantic model
+# Note:- for only @model_validator(mode='after') we use self, 
+# for rest of modes of @field_validator & @model_validator we use cls
 
 # when we want to validate multiple field then use @model_validator
+
 
 
 # for @model_validator (mode='before)
@@ -114,7 +121,7 @@ class LLMJob(BaseModel):
     
     @model_validator(mode='before')
     @classmethod
-    def map_values(cls,data :Any)-> Any:
+    def map_values(cls, data :Any)-> Any:
         if isinstance(data,dict) and "question" in data and "prompt" not in data:
             
             return {**data, "prompt":data["question"]}
@@ -216,10 +223,9 @@ print(student_exam(name="sham",exam_date="06/12/2026")) # indian style , for thi
 # Validators:
 # - Control how incoming data is validated and transformed.
 
+
 # Serializers:
 # - Control how validated model data is converted into a particular output format.
-
-
 # 1.  @field_serializer	:- customize serialization of a particular field
 # 2.  @model_serializer	:-Customize serialization of the entire model
 
@@ -233,7 +239,9 @@ print(student_exam(name="sham",exam_date="06/12/2026")) # indian style , for thi
 # json-unless-none	Executes only during JSON serialization if the value is not None
 
 
-# SerializationInfo :- gives addiotnal information during field serialization
+
+
+# SerializationInfo provides additional information during serialization.
 
 # Attribute	    Data Type	        Purpose
 # info.mode	    str	                Identify serialization mode (python or json)
@@ -290,13 +298,13 @@ RupeeValidator=Annotated[
     
 ]
 
-fess_Serialization=Annotated[
+fess_validation_Serialization=Annotated[
     RupeeValidator,
     PlainSerializer(lambda v : f"${v :.2f}", when_used="json")
 ]
 class StudentMarks(BaseModel):
     name:str
-    fees: fess_Serialization
+    fees: fess_validation_Serialization
     
 s1=StudentMarks(name="ram",fees="$100,45.4552")
 
@@ -330,6 +338,8 @@ print("python_mode:-", cfg.model_dump(exclude={"api_key"}, exclude_none=True))
 print("json mode :-", cfg.model_dump( mode="json", exclude={"api_key"}, exclude_none=True))
 
 
+
+
 # example:-2
 # without wrap mode
 
@@ -348,7 +358,16 @@ class ProblemProviderConfig(BaseModel):
         
 ppc=ProblemProviderConfig(provider="gpt", api_key="qwr-qer-q" )
 
-print(ppc.model_dump())
+print(ppc.model_dump(exclude_none=True,exclude={'api_key'}))
+
+# {'provider': 'gpt', 'api_key': 'qwr-qer-q', 'fallback': None}
+
+
+# Serializer	        First Parameter	
+# @field_serializer	    self	
+# @model_serializer	    self	
+# PlainSerializer	    value	
+# WrapSerializer	    value, handler	
 
 
 

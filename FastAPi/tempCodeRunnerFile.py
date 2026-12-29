@@ -1,16 +1,16 @@
-from pydantic import BaseModel,field_serializer
+from pydantic import BaseModel,SerializationInfo,SecretStr,model_serializer
 
-class PredictionLog(BaseModel):
-    label : str
-    confidence : float | None = None
+class ProblemProviderConfig(BaseModel):
+    provider: str
+    api_key: SecretStr
+    fallback: str | None =None
     
-    @field_serializer("confidence", when_used="json-unless-none")
-    def serialize_Confidence(self, v : float )-> float:
+    @model_serializer
+    def custom_func(self)-> dict:
+        return {"provider":self.provider,
+                "api_key":self.api_key.get_secret_value(),
+                "fallback":self.fallback}
         
-        return round(v,3)
-    
-u1=PredictionLog(label="gpt", confidence="2.3654987")
+ppc=ProblemProviderConfig(provider="gpt", api_key="qwr-qer-q" )
 
-print(u1.model_dump())
-print(u1.model_dump(mode="json"))
-print(u1.model_dump_json())
+print(ppc.model_dump(exclude_none=True,exclude={'api_key'}))
